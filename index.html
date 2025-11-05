@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Admin Panel - QuizWave</title>
+<style>
+body{font-family:Arial,sans-serif;background:#222;color:white;text-align:center;margin:0;padding:0;}
+.container{max-width:800px;margin:auto;padding:20px;}
+input,select,button{padding:8px;margin:5px;border-radius:5px;border:none;font-size:16px;}
+button{background:#ff6f61;color:white;cursor:pointer;}
+button:hover{background:#ff3b2e;}
+.card{background:rgba(0,0,0,0.4);padding:15px;border-radius:10px;margin:10px;}
+</style>
+<script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
+<script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-database.js"></script>
+</head>
+<body>
+<div class="container">
+<h1>🛠️ Admin Panel - QuizWave</h1>
+
+<div class="card">
+<h3>📂 Add Category</h3>
+<input type="text" id="new-category" placeholder="Category Name">
+<button id="add-category">Add Category</button>
+</div>
+
+<div class="card">
+<h3>📝 Add Quiz</h3>
+<select id="select-category"></select><br>
+<input type="text" id="quiz-question" placeholder="Question"><br>
+<input type="text" id="opt1" placeholder="Option 1">
+<input type="text" id="opt2" placeholder="Option 2"><br>
+<input type="text" id="opt3" placeholder="Option 3">
+<input type="text" id="opt4" placeholder="Option 4"><br>
+<input type="text" id="quiz-answer" placeholder="Correct Answer"><br>
+<button id="add-quiz">Add Quiz</button>
+</div>
+
+<div class="card">
+<h3>🎖️ Add Badge</h3>
+<input type="text" id="badge-name" placeholder="Badge Name">
+<input type="text" id="badge-desc" placeholder="Badge Description">
+<button id="add-badge">Add Badge</button>
+</div>
+
+<div class="card">
+<h3>🌍 Leaderboard</h3>
+<button id="reset-leaderboard">Reset Leaderboard</button>
+</div>
+</div>
+
+<script>
+// ===== FIREBASE CONFIG & INIT =====
+const firebaseConfig = {
+  apiKey: "AIzaSyAKRm2lfhskn-3B_0N-AbyI-cT8TUkO9-s",
+  authDomain: "yns-toolify-pro.firebaseapp.com",
+  databaseURL: "https://yns-toolify-pro-default-rtdb.firebaseio.com",
+  projectId: "yns-toolify-pro",
+  storageBucket: "yns-toolify-pro.firebasestorage.app",
+  messagingSenderId: "915535167568",
+  appId: "1:915535167568:web:034c60f71a455634999155",
+  measurementId: "G-YMB4329EQ3"
+};
+firebase.initializeApp(firebaseConfig);
+const db = firebase.database();
+
+// ===== DOM =====
+const addCatBtn=document.getElementById("add-category");
+const newCatInput=document.getElementById("new-category");
+const selectCat=document.getElementById("select-category");
+const addQuizBtn=document.getElementById("add-quiz");
+const addBadgeBtn=document.getElementById("add-badge");
+const resetLeaderboardBtn=document.getElementById("reset-leaderboard");
+
+// ===== ADMIN LOGIC =====
+addCatBtn.onclick=()=>{
+  const val=newCatInput.value.trim();
+  if(!val)return alert("Enter category name");
+  db.ref("categories/"+val).set({description:"New Category"});
+  alert("Category added!");
+}
+
+addQuizBtn.onclick=()=>{
+  const cat=selectCat.value;
+  const q=document.getElementById("quiz-question").value;
+  const opt1=document.getElementById("opt1").value;
+  const opt2=document.getElementById("opt2").value;
+  const opt3=document.getElementById("opt3").value;
+  const opt4=document.getElementById("opt4").value;
+  const ans=document.getElementById("quiz-answer").value;
+  if(!cat||!q||!opt1||!opt2||!opt3||!opt4||!ans)return alert("Fill all fields");
+  db.ref("quizzes/"+cat).push({question:q,options:[opt1,opt2,opt3,opt4],answer:ans});
+  alert("Quiz added!");
+}
+
+addBadgeBtn.onclick=()=>{
+  const name=document.getElementById("badge-name").value;
+  const desc=document.getElementById("badge-desc").value;
+  if(!name||!desc)return alert("Fill all fields");
+  db.ref("badges/"+name).set(desc);
+  alert("Badge added!");
+}
+
+resetLeaderboardBtn.onclick=()=>{
+  if(confirm("Are you sure to reset leaderboard?")){
+    db.ref("leaderboard").remove();
+    alert("Leaderboard reset!");
+  }
+}
+
+// ===== LOAD CATEGORY OPTIONS =====
+db.ref("categories").on("value",snapshot=>{
+  const cats=snapshot.val();
+  selectCat.innerHTML="";
+  for(let c in cats){
+    let opt=document.createElement("option");
+    opt.value=c; opt.innerText=c;
+    selectCat.appendChild(opt);
+  }
+});
+</script>
+</body>
+</html>
